@@ -207,8 +207,7 @@ dmypy.json
 
 # React
 frontend/node_modules/
-frontend/npm-debug.log
-frontend/yarn-error.log
+
 
 # Root node_modules
 node_modules/
