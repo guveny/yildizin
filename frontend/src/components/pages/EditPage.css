@@ -1,0 +1,194 @@
+/* Folder: frontend/src/components/pages */
+/* File: CreatePage.css */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+.create-page-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+}
+
+.title-input {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin: 0 0 20px;
+    font-size: 1.2rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.toolbar {
+    background-color: #333;
+    border-bottom: 1px solid #ccc;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-radius: 8px;
+}
+
+.toolbar button,
+.toolbar input[type="color"],
+.toolbar input[type="file"] {
+    background: #555;
+    border: 1px solid #444;
+    padding: 5px 10px;
+    color: white;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.toolbar button:hover,
+.toolbar input[type="color"]:hover,
+.toolbar input[type="file"]:hover {
+    background: #666;
+}
+
+#editor {
+    padding: 20px;
+    min-height: 400px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    padding-bottom: 40px;
+    background-color: #fff;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.img-wrapper {
+    position: relative;
+    display: inline-block;
+    margin: 10px 0;
+    float: left; /* Default floating for new images */
+}
+
+.img-wrapper img {
+    max-width: 100%;
+    padding: 10px;
+    border: 0px solid #ccc;
+    border-radius: 4px;
+}
+
+.resizer {
+    width: 10px;
+    height: 10px;
+    background: #000;
+    border: 2px solid #fff;
+    position: absolute;
+    z-index: 10;
+    border-radius: 50%;
+    display: none; /* Hide by default */
+}
+
+.resizer.bottom-right { right: -5px; bottom: -5px; cursor: se-resize; }
+.resizer.bottom-left { left: -5px; bottom: -5px; cursor: sw-resize; }
+.resizer.top-right { right: -5px; top: -5px; cursor: ne-resize; }
+.resizer.top-left { left: -5px; top: -5px; cursor: nw-resize; }
+.resizer.top { top: -5px; left: 50%; cursor: n-resize; transform: translateX(-50%); }
+.resizer.bottom { bottom: -5px; left: 50%; cursor: s-resize; transform: translateX(-50%); }
+.resizer.left { left: -5px; top: 50%; cursor: w-resize; transform: translateY(-50%); }
+.resizer.right { right: -5px; top: 50%; cursor: e-resize; transform: translateY(-50%); }
+
+.img-wrapper.active .resizer {
+    display: block; /* Show when the image is active */
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+.dropdown-content button {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+}
+
+.dropdown-content button:hover {
+    background-color: #f1f1f1;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.table-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.table-menu label {
+    margin-bottom: 5px;
+}
+
+.table-menu input {
+    padding: 5px;
+    margin-bottom: 10px;
+}
+
+.table-menu button {
+    padding: 10px;
+    background-color: #555;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.table-menu button:hover {
+    background-color: #666;
+}
+
+.icon-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: white;
+}
+
+.icon-button:hover {
+    color: #ccc;
+}
+
+.image-upload-label {
+    cursor: pointer;
+}
+
+.create-page-link {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.create-page-link:hover {
+    background-color: #0056b3;
+}

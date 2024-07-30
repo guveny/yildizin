@@ -1,0 +1,66 @@
+/* ViewPage.css */
+
+.view-page-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.view-page-container h1 {
+    color: #333;
+    font-size: 2em;
+    margin-bottom: 20px;
+    font-family: var(--font-shadows);
+
+}
+
+.view-page-content img {
+    max-width: 100%;
+    height: auto;
+    margin: 10px 0;
+    border-radius: 8px;  /* This adds rounded corners to all images */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* You can adjust the radius for specific classes */
+.view-page-content img.rounded-sm {
+    border-radius: 4px;
+}
+
+.view-page-content img.rounded-md {
+    border-radius: 8px;
+}
+
+.view-page-content img.rounded-lg {
+    border-radius: 16px;
+}
+
+/* For circular images */
+.view-page-content img.rounded-full {
+    border-radius: 50%;
+}
+
+.view-page-content img.left {
+    float: left;
+    margin-right: 15px;
+    margin-bottom: 10px;
+}
+
+.view-page-content img.right {
+    float: right;
+    margin-left: 15px;
+    margin-bottom: 10px;
+}
+
+.view-page-content img.center {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Clear floats after image containers */
+.view-page-content::after {
+    content: "";
+    clear: both;
+    display: table;
+}

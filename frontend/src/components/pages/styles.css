@@ -1,0 +1,29 @@
+/* Folder: frontend/src/components/pages */
+/* File: CreatePage.css */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.toolbar {
+    background-color: #f1f1f1;
+    border-bottom: 1px solid #ccc;
+    padding: 10px;
+}
+
+.toolbar button {
+    background: none;
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    margin-right: 5px;
+    cursor: pointer;
+}
+
+#editor {
+    padding: 20px;
+    min-height: 400px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+}

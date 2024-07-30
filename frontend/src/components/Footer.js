@@ -1,0 +1,14 @@
+// Folder: frontend/src/components
+// File: Footer.js
+
+import React from 'react';
+
+const Footer = () => {
+  return (
+    <footer>
+      <p>&copy; 2024 Your Website</p>
+    </footer>
+  );
+};
+
+export default Footer;

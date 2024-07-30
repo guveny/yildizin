@@ -1,0 +1,443 @@
+// Folder: frontend/src/components/pages
+// File: CreatePage.js
+
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import axiosInstance from '../../axiosConfig';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+    faBold, faItalic, faUnderline, faListOl, faListUl, faLink, faUnlink,
+    faAlignLeft, faAlignCenter, faAlignRight, faAlignJustify, faIndent,
+    faOutdent, faTable, faTrashAlt, faTextHeight, faImages
+} from '@fortawesome/free-solid-svg-icons';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import './CreatePage.css'; // Ensure CSS is imported
+
+library.add(
+    faBold, faItalic, faUnderline, faListOl, faListUl, faLink, faUnlink,
+    faAlignLeft, faAlignCenter, faAlignRight, faAlignJustify, faIndent,
+    faOutdent, faTable, faTrashAlt, faTextHeight, faImages
+);
+
+const CreatePage = ({ fetchPages }) => {
+    const [title, setTitle] = useState('');
+    const [showTableMenu, setShowTableMenu] = useState(false);
+    const [tableRows, setTableRows] = useState(2);
+    const [tableCols, setTableCols] = useState(2);
+    const editorRef = useRef(null);
+    const titleRef = useRef(null);
+
+    const hideResizers = () => {
+        const resizers = document.querySelectorAll('.resizer');
+        resizers.forEach(resizer => resizer.style.display = 'none');
+        const activeWrapper = document.querySelector('.img-wrapper.active');
+        if (activeWrapper) {
+            activeWrapper.classList.remove('active');
+        }
+        editorRef.current.focus();
+    };
+
+    const handleEditorClick = useCallback((event) => {
+        if (!event.target.closest('.img-wrapper')) {
+            hideResizers();
+        }
+    }, []);
+
+    useEffect(() => {
+        const editor = editorRef.current;
+        const handleClickOutside = (event) => {
+            if (editor && !editor.contains(event.target) && !titleRef.current.contains(event.target)) {
+                hideResizers();
+            }
+        };
+
+        document.addEventListener('click', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        editor.addEventListener('click', handleEditorClick);
+
+        return () => {
+            document.removeEventListener('click', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+            editor.removeEventListener('click', handleEditorClick);
+        };
+    }, [handleEditorClick]);
+
+    const execCmd = (command, value = null) => {
+        document.execCommand(command, false, value);
+    };
+
+    const uploadImage = async (event) => {
+        const input = event.target;
+        const file = input.files[0];
+        const formData = new FormData();
+        formData.append('image', file);
+    
+        try {
+            const response = await axiosInstance.post('upload/', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+    
+            if (response.status === 201) {
+                console.log("Image upload response:", response.data);
+                const img = document.createElement('img');
+                img.src = response.data.image_url;  // Use image_url instead of image
+                console.log("Image src:", img.src);
+                img.style.maxWidth = '100%';
+                img.contentEditable = false;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'img-wrapper';
+                wrapper.contentEditable = false;
+                wrapper.appendChild(img);
+                const editor = document.getElementById('editor');
+                const paragraph = document.createElement('p');
+                paragraph.innerHTML = '<br>';
+                editor.appendChild(wrapper);
+                editor.appendChild(paragraph);
+                addResizers(wrapper);
+                img.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    showResizers(wrapper);
+                    wrapper.classList.add('active');
+                });
+            } else {
+                alert('Error uploading image.');
+            }
+        } catch (error) {
+            console.error('Error:', error.response?.data || error.message);
+            alert('Error uploading image.');
+        }
+    };
+
+    const addResizers = (wrapper) => {
+        const resizers = [
+            'top-left', 'top-right', 'bottom-left', 'bottom-right',
+            'top', 'bottom', 'left', 'right'
+        ];
+
+        resizers.forEach(pos => {
+            const resizer = document.createElement('div');
+            resizer.className = `resizer ${pos}`;
+            resizer.contentEditable = false;
+            resizer.addEventListener('mousedown', (e) => initResize(e, resizer, wrapper));
+            wrapper.appendChild(resizer);
+        });
+    };
+
+    const showResizers = (wrapper) => {
+        const resizers = wrapper.querySelectorAll('.resizer');
+        resizers.forEach(resizer => resizer.style.display = 'block');
+    };
+
+    const initResize = (e, resizer, wrapper) => {
+        e.stopPropagation();
+        const img = wrapper.querySelector('img');
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startWidth = parseInt(document.defaultView.getComputedStyle(img).width, 10);
+        const startHeight = parseInt(document.defaultView.getComputedStyle(img).height, 10);
+
+        const doResize = (e) => {
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+
+            if (resizer.classList.contains('bottom-right')) {
+                img.style.width = `${startWidth + dx}px`;
+                img.style.height = `${startHeight + dy}px`;
+            } else if (resizer.classList.contains('bottom-left')) {
+                img.style.width = `${startWidth - dx}px`;
+                img.style.height = `${startHeight + dy}px`;
+            } else if (resizer.classList.contains('top-right')) {
+                img.style.width = `${startWidth + dx}px`;
+                img.style.height = `${startHeight - dy}px`;
+            } else if (resizer.classList.contains('top-left')) {
+                img.style.width = `${startWidth - dx}px`;
+                img.style.height = `${startHeight - dy}px`;
+            } else if (resizer.classList.contains('top')) {
+                img.style.height = `${startHeight - dy}px`;
+            } else if (resizer.classList.contains('bottom')) {
+                img.style.height = `${startHeight + dy}px`;
+            } else if (resizer.classList.contains('left')) {
+                img.style.width = `${startWidth - dx}px`;
+            } else if (resizer.classList.contains('right')) {
+                img.style.width = `${startWidth + dx}px`;
+            }
+        };
+
+        const stopResize = () => {
+            document.documentElement.removeEventListener('mousemove', doResize, false);
+            document.documentElement.removeEventListener('mouseup', stopResize, false);
+        };
+
+        document.documentElement.addEventListener('mousemove', doResize, false);
+        document.documentElement.addEventListener('mouseup', stopResize, false);
+    };
+
+    const wrapTextAroundImage = (alignment) => {
+        const img = document.querySelector('#editor img:last-child');
+        if (img) {
+            img.parentElement.style.float = alignment;
+            img.parentElement.style.margin = alignment === 'left' ? '0 10px 10px 0' : '0 0 10px 10px';
+        }
+    };
+
+    const createPage = async () => {
+        const content = document.getElementById('editor').innerHTML;
+        const title = document.querySelector('.title-input').value;
+        const userId = localStorage.getItem('user_id'); // Assuming user_id is stored in localStorage
+
+        if (!title || !content) {
+            alert("Title and content cannot be empty.");
+            return;
+        }
+
+        if (!userId) {
+            alert("User not authenticated.");
+            return;
+        }
+
+        const data = {
+            title: title,
+            content: content,
+            author: userId,
+        };
+
+        try {
+            const csrfToken = getCookie('csrftoken');
+            const response = await axiosInstance.post('pages/', data, {
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                },
+            });
+            if (response.status === 201) {
+                alert('Content saved!');
+                // Clear the editor and title
+                setTitle('');
+                document.getElementById('editor').innerHTML = '';
+                // If fetchPages is available, call it
+                if (typeof fetchPages === 'function') {
+                    fetchPages();
+                }
+            } else {
+                alert('Error saving content.');
+            }
+        } catch (error) {
+            console.error('Error:', error.response?.data || error.message);
+            alert('Error saving content.');
+        }
+    };
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Delete') {
+            const activeImg = document.querySelector('.img-wrapper.active');
+            if (activeImg) {
+                activeImg.remove();
+            }
+        }
+    };
+
+    const insertTable = () => {
+        setShowTableMenu(true);
+    };
+
+    const handleTableCreation = () => {
+        const table = document.createElement('table');
+        table.style.width = '100%';
+        for (let i = 0; i < tableRows; i++) {
+            const tr = table.insertRow();
+            for (let j = 0; j < tableCols; j++) {
+                const td = tr.insertCell();
+                td.appendChild(document.createTextNode(' '));
+                td.style.border = '1px solid black';
+            }
+        }
+        const editor = document.getElementById('editor');
+        editor.appendChild(table);
+        setShowTableMenu(false);
+    };
+
+    const addImagePadding = (padding) => {
+        const activeImg = document.querySelector('.img-wrapper.active img');
+        if (activeImg) {
+            activeImg.style.padding = `${padding}px`;
+        }
+    };
+
+    const setLineHeight = (lineHeight) => {
+        const range = window.getSelection().getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.lineHeight = lineHeight;
+        range.surroundContents(span);
+    };
+
+    return (
+        <div className="create-page-container">
+            <input
+                type="text"
+                className="title-input"
+                placeholder="Page Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                onFocus={(e) => e.stopPropagation()}
+                ref={titleRef}
+            />
+            <div className="toolbar">
+                <button onClick={() => wrapTextAroundImage('left')} title="Wrap Left">
+                    <FontAwesomeIcon icon={faAlignLeft} />
+                </button>
+                <button onClick={() => wrapTextAroundImage('right')} title="Wrap Right">
+                    <FontAwesomeIcon icon={faAlignRight} />
+                </button>
+                <button onClick={() => execCmd('indent')} title="Indent">
+                    <FontAwesomeIcon icon={faIndent} />
+                </button>
+                <button onClick={() => execCmd('outdent')} title="Outdent">
+                    <FontAwesomeIcon icon={faOutdent} />
+                </button>
+                <button onClick={() => execCmd('bold')} title="Bold">
+                    <FontAwesomeIcon icon={faBold} />
+                </button>
+                <button onClick={() => execCmd('italic')} title="Italic">
+                    <FontAwesomeIcon icon={faItalic} />
+                </button>
+                <button onClick={() => execCmd('underline')} title="Underline">
+                    <FontAwesomeIcon icon={faUnderline} />
+                </button>
+                <button onClick={() => execCmd('insertOrderedList')} title="Ordered List">
+                    <FontAwesomeIcon icon={faListOl} />
+                </button>
+                <button onClick={() => execCmd('insertUnorderedList')} title="Unordered List">
+                    <FontAwesomeIcon icon={faListUl} />
+                </button>
+                <button onClick={() => execCmd('createLink', prompt('Enter the URL', 'http://'))} title="Link">
+                    <FontAwesomeIcon icon={faLink} />
+                </button>
+                <button onClick={() => execCmd('unlink')} title="Remove Link">
+                    <FontAwesomeIcon icon={faUnlink} />
+                </button>
+                <button onClick={() => execCmd('justifyLeft')} title="Align Left">
+                    <FontAwesomeIcon icon={faAlignLeft} />
+                </button>
+                <button onClick={() => execCmd('justifyCenter')} title="Align Center">
+                    <FontAwesomeIcon icon={faAlignCenter} />
+                </button>
+                <button onClick={() => execCmd('justifyRight')} title="Align Right">
+                    <FontAwesomeIcon icon={faAlignRight} />
+                </button>
+                <button onClick={() => execCmd('justifyFull')} title="Justify">
+                    <FontAwesomeIcon icon={faAlignJustify} />
+                </button>
+                <input type="color" onChange={(e) => execCmd('foreColor', e.target.value)} title="Text Color"/>
+                <button title="Upload Image" className="icon-button">
+                    <label htmlFor="imageUpload" className="image-upload-label">
+                        <FontAwesomeIcon icon={faImages} />
+                    </label>
+                    <input type="file" id="imageUpload" onChange={uploadImage} title="Upload Image" style={{ display: 'none' }} />
+                </button>
+                <button onClick={insertTable} title="Insert Table">
+                    <FontAwesomeIcon icon={faTable} />
+                </button>
+                {showTableMenu && (
+                    <div className="table-menu">
+                        <label>Rows:</label>
+                        <input
+                            type="number"
+                            value={tableRows}
+                            onChange={(e) => setTableRows(e.target.value)}
+                            min="1"
+                        />
+                        <label>Columns:</label>
+                        <input
+                            type="number"
+                            value={tableCols}
+                            onChange={(e) => setTableCols(e.target.value)}
+                            min="1"
+                        />
+                        <button onClick={handleTableCreation}>Create Table</button>
+                    </div>
+                )}
+                <div className="dropdown">
+                    <button className="dropbtn">
+                        <FontAwesomeIcon icon={faTextHeight} />
+                    </button>
+                    <div className="dropdown-content">
+                        <button onClick={() => execCmd('fontName', 'Chartere')}>Chartere</button>
+                        <button onClick={() => execCmd('fontName', 'Libre Baskerville')}>Libre Baskerville</button>
+                        <button onClick={() => execCmd('fontName', 'Caveat')}>Caveat</button>
+                        <button onClick={() => execCmd('fontName', 'Helvetica')}>Helvetica</button>
+                        <button onClick={() => execCmd('fontName', 'Shadows Into Light')}>Shadows Into Light</button>
+                    </div>
+                </div>
+                <div className="dropdown">
+                    <button className="dropbtn">
+                        <FontAwesomeIcon icon={faTextHeight} />
+                    </button>
+                    <div className="dropdown-content">
+                        <button onClick={() => execCmd('fontSize', '1')}>10px</button>
+                        <button onClick={() => execCmd('fontSize', '2')}>13px</button>
+                        <button onClick={() => execCmd('fontSize', '3')}>16px</button>
+                        <button onClick={() => execCmd('fontSize', '4')}>18px</button>
+                        <button onClick={() => execCmd('fontSize', '5')}>24px</button>
+                        <button onClick={() => execCmd('fontSize', '6')}>32px</button>
+                        <button onClick={() => execCmd('fontSize', '7')}>48px</button>
+                    </div>
+                </div>
+                <div className="dropdown">
+                    <button className="dropbtn">
+                        <FontAwesomeIcon icon={faTextHeight} />
+                    </button>
+                    <div className="dropdown-content">
+                        <button onClick={() => setLineHeight('1')}>1</button>
+                        <button onClick={() => setLineHeight('1.5')}>1.5</button>
+                        <button onClick={() => setLineHeight('2')}>2</button>
+                    </div>
+                </div>
+                <div className="dropdown">
+                    <button className="dropbtn">
+                        <FontAwesomeIcon icon={faTextHeight} />
+                    </button>
+                    <div className="dropdown-content">
+                        <button onClick={() => execCmd('formatBlock', '<h1>')}>H1</button>
+                        <button onClick={() => execCmd('formatBlock', '<h2>')}>H2</button>
+                        <button onClick={() => execCmd('formatBlock', '<h3>')}>H3</button>
+                        <button onClick={() => execCmd('formatBlock', '<h4>')}>H4</button>
+                        <button onClick={() => execCmd('formatBlock', '<h5>')}>H5</button>
+                        <button onClick={() => execCmd('formatBlock', '<h6>')}>H6</button>
+                    </div>
+                </div>
+                <div className="dropdown">
+                    <button className="dropbtn">
+                        <FontAwesomeIcon icon={faTextHeight} />
+                    </button>
+                    <div className="dropdown-content">
+                        <button onClick={() => addImagePadding(1)}>1px</button>
+                        <button onClick={() => addImagePadding(5)}>5px</button>
+                        <button onClick={() => addImagePadding(10)}>10px</button>
+                        <button onClick={() => addImagePadding(15)}>15px</button>
+                    </div>
+                </div>
+            </div>
+            <div id="editor" ref={editorRef} contentEditable="true"></div>
+            <button onClick={createPage} title="Create Page">
+                Create Page
+            </button>
+        </div>
+    );
+}
+
+export default CreatePage;
